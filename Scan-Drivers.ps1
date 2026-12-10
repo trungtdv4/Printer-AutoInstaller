@@ -1,6 +1,6 @@
 # ==============================================================================
 # Scan-Drivers.ps1 - Module quet Driver va cau hinh printers.json tuong tac
-# Dong bo voi Printer Auto-Installer v3.3 (Thong nhat luong nhap Pass SHARE)
+# Dong bo voi Printer Auto-Installer v3.4 (Cho phep them trung model cho nhieu phong)
 # ==============================================================================
 
 function Invoke-ScanDriversToJson {
@@ -124,13 +124,14 @@ function Invoke-ScanDriversToJson {
         $SubRel  = $Inf.FullName.Substring($CleanDriversRoot.Length).TrimStart('\')
         $RelPath = "Drivers\$SubRel"
 
-        if ($MergeMode -and ($FinalList | Where-Object { $_.InfPath -eq $RelPath -or $_.InfPath -eq $SubRel })) {
-            Write-Host "[~] Bo qua (da ton tai trong printers.json): $RelPath" -ForegroundColor DarkGray
-            continue
-        }
+        # Hien thi so luong cau hinh hien dang dung file INF nay (khong bo qua)
+        $ExistingSameInf = @($FinalList | Where-Object { $_.InfPath -eq $RelPath -or $_.InfPath -eq $SubRel })
 
         Write-Host "`n-----------------------------------------------------------------" -ForegroundColor DarkCyan
         Write-Host "[+] Phat hien file INF: $RelPath" -ForegroundColor Green
+        if ($ExistingSameInf.Count -gt 0) {
+            Write-Host "    [i] File INF nay da duoc dung cho $($ExistingSameInf.Count) cau hinh truoc do (van cho phep them moi)." -ForegroundColor DarkYellow
+        }
         for ($i = 0; $i -lt $Models.Count; $i++) {
             Write-Host ("    ({0}) {1}" -f ($i + 1), $Models[$i]) -ForegroundColor Gray
         }
@@ -177,7 +178,6 @@ function Invoke-ScanDriversToJson {
                     $ShareHost = (Read-Host "    -> Nhap IP may chu dang share may in (VD: 192.168.1.11)").Trim().TrimStart('\')
                 }
 
-                # Nhap User/Pass NGAY SAU KHI nhap IP may chu
                 Write-Host "    -> Thong tin dang nhap may chu $ShareHost (Enter bo qua neu khong dat pass):" -ForegroundColor Yellow
                 $ShareUser = (Read-Host "       Username (VD: Admin hoac $ShareHost\Admin)").Trim()
                 if (-not [string]::IsNullOrWhiteSpace($ShareUser)) {
@@ -257,8 +257,9 @@ function Invoke-ScanDriversToJson {
     }
 
     if ($NewlyAddedCount -gt 0 -or (-not $MergeMode -and $FinalList.Count -gt 0)) {
-        $FinalList | ConvertTo-Json -Depth 4 | Set-Content -Path $JsonPath -Encoding UTF8
-        Write-Host "`n[THANH CONG] Da cap nhat $NewlyAddedCount may in moi vao printers.json!" -ForegroundColor Green
+        $SortedFinal = @($FinalList | Sort-Object DisplayName)
+        $SortedFinal | ConvertTo-Json -Depth 4 | Set-Content -Path $JsonPath -Encoding UTF8
+        Write-Host "`n[THANH CONG] Da cap nhat $NewlyAddedCount may in moi vao printers.json (da sap xep A->Z)!" -ForegroundColor Green
         Write-Host "             Menu chinh se tu dong nap danh sach nay ngay bay gio." -ForegroundColor Cyan
     } else {
         Write-Host "`n[!] Khong co thay doi nao duoc ghi vao printers.json." -ForegroundColor Yellow

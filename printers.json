@@ -1,35 +1,5 @@
 ﻿[
     {
-        "DisplayName":  "Phong Dieu Hanh - EPSON L8050 Series (Win11)",
-        "ConnectionType":  "LAN",
-        "IPAddress":  "192.168.3.112",
-        "SharePath":  "",
-        "LpdQueue":  "",
-        "DriverName":  "EPSON L8050 Series",
-        "InfPath":  "Drivers\\Epson-L8050-Win11\\E1BF1B0E.INF",
-        "SetDefault":  false
-    },
-    {
-        "DisplayName":  "L1-Thu Ngan - HP M211dw",
-        "ConnectionType":  "LAN",
-        "IPAddress":  "192.168.3.114",
-        "SharePath":  "",
-        "LpdQueue":  "",
-        "DriverName":  "HP LaserJet M207-M212 PCLmS",
-        "InfPath":  "Drivers\\HP-M211dw\\hpypclms32.inf",
-        "SetDefault":  false
-    },
-    {
-        "DisplayName":  "Phong Dieu Hanh - HP 4103fdw",
-        "ConnectionType":  "LAN",
-        "IPAddress":  "192.168.3.110",
-        "SharePath":  "",
-        "LpdQueue":  "",
-        "DriverName":  "HP LaserJet Pro MFP 4101 4102 4103 4104 PCL-6 (V4)",
-        "InfPath":  "Drivers\\HP-4103fdw-DaNang\\hplo03744_x64.inf",
-        "SetDefault":  false
-    },
-    {
         "DisplayName":  "L1-Thu Ngan - Brother DCP-B7640DW",
         "ConnectionType":  "LAN",
         "IPAddress":  "192.168.3.111",
@@ -54,15 +24,33 @@
         "SetDefault":  false
     },
     {
-        "DisplayName":  "HP LaserJet M207-M212 PCLm-S",
-        "ConnectionType":  "USB",
-        "IPAddress":  "",
+        "DisplayName":  "L1-Thu Ngan - HP M211dw",
+        "ConnectionType":  "LAN",
+        "IPAddress":  "192.168.3.114",
         "SharePath":  "",
-        "ShareUser":  "",
-        "SharePass":  "",
         "LpdQueue":  "",
-        "DriverName":  "HP LaserJet M207-M212 PCLm-S",
-        "InfPath":  "Drivers\\HP-M211dw\\hpypclms32_v4.inf",
+        "DriverName":  "HP LaserJet M207-M212 PCLmS",
+        "InfPath":  "Drivers\\HP-M211dw\\hpypclms32.inf",
+        "SetDefault":  false
+    },
+    {
+        "DisplayName":  "Phong Dieu Hanh - EPSON L8050 Series (Win11)",
+        "ConnectionType":  "LAN",
+        "IPAddress":  "192.168.3.112",
+        "SharePath":  "",
+        "LpdQueue":  "",
+        "DriverName":  "EPSON L8050 Series",
+        "InfPath":  "Drivers\\Epson-L8050-Win11\\E1BF1B0E.INF",
+        "SetDefault":  false
+    },
+    {
+        "DisplayName":  "Phong Dieu Hanh - HP 4103fdw",
+        "ConnectionType":  "LAN",
+        "IPAddress":  "192.168.3.110",
+        "SharePath":  "",
+        "LpdQueue":  "",
+        "DriverName":  "HP LaserJet Pro MFP 4101 4102 4103 4104 PCL-6 (V4)",
+        "InfPath":  "Drivers\\HP-4103fdw-DaNang\\hplo03744_x64.inf",
         "SetDefault":  false
     }
 ]

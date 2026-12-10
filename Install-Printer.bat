@@ -1,6 +1,6 @@
 <# :
 @echo off
-title Printer Auto-Installer v3.3
+title Printer Auto-Installer v3.4
 color 0B
 
 :: Tu dong nang quyen Administrator
@@ -20,7 +20,7 @@ exit /b
 #>
 
 # ==============================================================================
-# PRINTER AUTO-INSTALLER v3.3 (LAN / USB / SHARE / LPD)
+# PRINTER AUTO-INSTALLER v3.4 (LAN / USB / SHARE / LPD)
 # Kien truc Thin-App: Ma nguon qua IIS + Kho Driver qua SMB Share
 # ==============================================================================
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -78,7 +78,8 @@ function Get-PrinterConfig {
         if ([string]::IsNullOrWhiteSpace($Raw)) { return @() }
         $Data = $Raw | ConvertFrom-Json
         if ($null -eq $Data) { return @() }
-        return @($Data)
+        # 1. Sap xep danh sach theo DisplayName (A -> Z)
+        return @($Data | Sort-Object DisplayName)
     } catch {
         Write-Host "[LOI] Tep printers.json bi hong dinh dang JSON: $($_.Exception.Message)" -ForegroundColor Red
         return @()
@@ -90,11 +91,11 @@ function Save-PrinterConfig {
     if ($null -eq $List -or $List.Count -eq 0) {
         "[]" | Set-Content -Path $ConfigPath -Encoding UTF8
     } else {
-        $List | ConvertTo-Json -Depth 4 | Set-Content -Path $ConfigPath -Encoding UTF8
+        $Sorted = @($List | Sort-Object DisplayName)
+        $Sorted | ConvertTo-Json -Depth 4 | Set-Content -Path $ConfigPath -Encoding UTF8
     }
 }
 
-# QUY TAC 1: Truy cap kho Driver SMB -> Nhap pass tam thoi, KHONG luu Credential hay JSON
 function Ensure-DriverShareAccess {
     param([string]$TargetPath)
     if ($TargetPath -notmatch '^\\\\([^\\]+)\\') { return }
@@ -131,6 +132,26 @@ function Resolve-InfFullPath {
     if (Test-Path $Candidate -ErrorAction SilentlyContinue) { return $Candidate }
 
     return (Join-Path $ScriptDir $InfRelPath)
+}
+
+function Send-TestPageToPrinter {
+    param([string]$PrinterName)
+    Write-Host "[*] Dang gui lenh in trang thu (Test Page) toi '$PrinterName'..." -ForegroundColor Cyan
+    $CimPrinter = Get-CimInstance -ClassName Win32_Printer | Where-Object { $_.Name -eq $PrinterName } | Select-Object -First 1
+    if ($CimPrinter) {
+        if ($CimPrinter.WorkOffline -eq $true) {
+            Write-Host "  [CANH BAO] May in '$PrinterName' dang o trang thai OFFLINE (kiem tra nguon/cap ket noi)." -ForegroundColor Yellow
+        }
+        $PrintRes = Invoke-CimMethod -InputObject $CimPrinter -MethodName PrintTestPage
+        if ($PrintRes.ReturnValue -eq 0) {
+            Write-Host "  [+] Da gui lenh in Test Page thanh cong!" -ForegroundColor Green
+            Write-Log "Da in thu Test Page cho: $PrinterName" "INFO"
+        } else {
+            Write-Host "  [!] Windows tra ve ma loi in thu: $($PrintRes.ReturnValue)" -ForegroundColor Yellow
+        }
+    } else {
+        Write-Host "  [!] Khong tim thay may in '$PrinterName' trong he thong Windows." -ForegroundColor Red
+    }
 }
 
 # ------------------------------------------------------------------------------
@@ -286,17 +307,7 @@ function Install-ConfiguredPrinter {
 
         $TestPrintAns = Read-Host "[?] Ban co muon in thu 1 trang Test Page de kiem tra khong? (Y/N - Mac dinh: N)"
         if ($TestPrintAns -match '^[Yy]$') {
-            Write-Host "[*] Dang gui lenh in trang thu (Test Page) toi '$InstalledName'..." -ForegroundColor Cyan
-            $CimPrinter = Get-CimInstance -ClassName Win32_Printer | Where-Object { $_.Name -eq $InstalledName }
-            if ($CimPrinter) {
-                $PrintRes = Invoke-CimMethod -InputObject $CimPrinter -MethodName PrintTestPage
-                if ($PrintRes.ReturnValue -eq 0) {
-                    Write-Host "  [+] Da gui lenh in Test Page thanh cong!" -ForegroundColor Green
-                    Write-Log "Da in thu Test Page cho: $InstalledName" "INFO"
-                } else {
-                    Write-Host "  [!] Windows tra ve ma loi in thu: $($PrintRes.ReturnValue)" -ForegroundColor Yellow
-                }
-            }
+            Send-TestPageToPrinter -PrinterName $InstalledName
         }
 
         Write-Host "[THANH CONG] Da cai dat xong: $InstalledName" -ForegroundColor Green
@@ -309,7 +320,7 @@ function Install-ConfiguredPrinter {
 }
 
 # ------------------------------------------------------------------------------
-# PHIM [M]: QUY TAC 2 - NHAP IP MAY CHU -> NHAP USER/PASS TRUOC -> QUET / CHON
+# PHIM [M]: THEM MAY IN CHIA SE QUA MANG
 # ------------------------------------------------------------------------------
 function Add-ManualSharePrinter {
     param([array]$CurrentList)
@@ -318,7 +329,6 @@ function Add-ManualSharePrinter {
     $ServerIP = (Read-Host "  [1] Nhap IP hoac Ten may chu dang share may in (VD: 192.168.1.11) [Enter de huy]").Trim().TrimStart('\')
     if ([string]::IsNullOrWhiteSpace($ServerIP)) { return }
 
-    # Yeu cau nhap User/Pass NGAY SAU KHI nhap IP may chu
     Write-Host "  [2] Thong tin xac thuc may chu $ServerIP (Nhan Enter bo qua neu khong dat pass):" -ForegroundColor Yellow
     $ShareUser = (Read-Host "      Username (VD: Admin hoac $ServerIP\Admin)").Trim()
     $SharePass = ""
@@ -418,6 +428,42 @@ function Add-ManualSharePrinter {
 }
 
 # ------------------------------------------------------------------------------
+# PHIM [P]: IN TRANG THU (TEST PAGE) BAT CU LUC NAO
+# ------------------------------------------------------------------------------
+function Invoke-PrintTestPageMenu {
+    Write-Host "`n--- IN TRANG THU (TEST PAGE) ---" -ForegroundColor Cyan
+    $SysPrinters = @(Get-CimInstance -ClassName Win32_Printer | Sort-Object Name)
+    if ($SysPrinters.Count -eq 0) {
+        Write-Host "  [!] Khong tim thay may in nao da cai tren Windows." -ForegroundColor Yellow
+        return
+    }
+
+    for ($i = 0; $i -lt $SysPrinters.Count; $i++) {
+        $sp = $SysPrinters[$i]
+        $StateText = if ($sp.WorkOffline) { "Offline" } else { "Online" }
+        $DefTag    = if ($sp.Default) { " [MAC DINH]" } else { "" }
+        $RowColor  = if ($sp.WorkOffline) { "Yellow" } else { "White" }
+        Write-Host ("  [{0}] {1} | Port: {2} | {3}{4}" -f ($i + 1), $sp.Name, $sp.PortName, $StateText, $DefTag) -ForegroundColor $RowColor
+    }
+
+    $Pick = (Read-Host "`n  -> Chon so thu tu may in [1-$($SysPrinters.Count)] hoac [D] in may mac dinh (Enter de huy)").Trim()
+    if ([string]::IsNullOrWhiteSpace($Pick)) { return }
+
+    if ($Pick -match '^[Dd]$') {
+        $DefPrinter = $SysPrinters | Where-Object { $_.Default -eq $true } | Select-Object -First 1
+        if ($DefPrinter) {
+            Send-TestPageToPrinter -PrinterName $DefPrinter.Name
+        } else {
+            Write-Host "  [!] Windows chua thiet lap may in mac dinh nao." -ForegroundColor Yellow
+        }
+    }
+    elseif ($Pick -match '^\d+$' -and [int]$Pick -ge 1 -and [int]$Pick -le $SysPrinters.Count) {
+        $Selected = $SysPrinters[[int]$Pick - 1]
+        Send-TestPageToPrinter -PrinterName $Selected.Name
+    }
+}
+
+# ------------------------------------------------------------------------------
 # PHIM [D], [U], [T], [Z]
 # ------------------------------------------------------------------------------
 function Remove-PrinterFromJson {
@@ -457,13 +503,18 @@ function Uninstall-SystemPrinter {
     }
 }
 
+# 3. Them kiem tra ket noi USB vao Test-AllPrintersConnectivity
 function Test-AllPrintersConnectivity {
     param([array]$CurrentList)
-    Write-Host "`n--- KIEM TRA KET NOI MANG (PING & PORT) ---" -ForegroundColor Cyan
+    Write-Host "`n--- KIEM TRA KET NOI MAY IN (LAN / LPD / SHARE / USB) ---" -ForegroundColor Cyan
     if ($CurrentList.Count -eq 0) {
         Write-Host "  [!] Chua co may in nao trong printers.json." -ForegroundColor Yellow
         return
     }
+
+    $WinPrinters = @(Get-CimInstance -ClassName Win32_Printer -ErrorAction SilentlyContinue)
+    $UsbPorts    = @(Get-PrinterPort -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "USB*" })
+
     foreach ($p in $CurrentList) {
         $Type = $p.ConnectionType.ToUpper()
         if ($Type -eq "LAN" -or $Type -eq "LPD") {
@@ -484,6 +535,22 @@ function Test-AllPrintersConnectivity {
             $Server = if ($p.SharePath -match '^\\\\([^\\]+)\\') { $Matches[1] } else { "" }
             $PingOk = if ($Server) { Test-Connection -ComputerName $Server -Count 1 -Quiet } else { $false }
             Write-Host ("  - {0,-35} | {1,-25} | Ping Host: {2}" -f $p.DisplayName, $p.SharePath, $PingOk) -ForegroundColor $(if ($PingOk) { "Green" } else { "Red" })
+        }
+        elseif ($Type -eq "USB") {
+            $MatchedWin = $WinPrinters | Where-Object {
+                ($_.Name -eq $p.DisplayName -or $_.DriverName -eq $p.DriverName) -and $_.PortName -like "USB*"
+            } | Select-Object -First 1
+
+            if ($MatchedWin) {
+                if ($MatchedWin.WorkOffline -eq $false) {
+                    Write-Host ("  - {0,-35} | Port: {1,-9} | USB: ONLINE (San sang in)" -f $p.DisplayName, $MatchedWin.PortName) -ForegroundColor Green
+                } else {
+                    Write-Host ("  - {0,-35} | Port: {1,-9} | USB: OFFLINE (Kiem tra cap/nguon)" -f $p.DisplayName, $MatchedWin.PortName) -ForegroundColor Yellow
+                }
+            } else {
+                $PortHint = if ($UsbPorts.Count -gt 0) { "Co cong $($UsbPorts[-1].Name) nhung chua gan may in" } else { "Chua cam cap USB / Chua cai" }
+                Write-Host ("  - {0,-35} | USB Direct     | {1}" -f $p.DisplayName, $PortHint) -ForegroundColor Red
+            }
         }
     }
 }
@@ -509,10 +576,10 @@ while ($true) {
     $Printers = @(Get-PrinterConfig)
 
     Write-Host "======================================================================" -ForegroundColor Cyan
-    Write-Host "         PRINTER AUTO-INSTALLER v3.3 (LAN / USB / SHARE / LPD)        " -ForegroundColor White
+    Write-Host "         PRINTER AUTO-INSTALLER v3.4 (LAN / USB / SHARE / LPD)        " -ForegroundColor White
     Write-Host "         Kho Driver: $DriversDir" -ForegroundColor DarkGray
     Write-Host "======================================================================" -ForegroundColor Cyan
-    Write-Host " DANH SACH MAY IN TRONG CAU HINH (printers.json):" -ForegroundColor Yellow
+    Write-Host " DANH SACH MAY IN TRONG CAU HINH (printers.json - A->Z):" -ForegroundColor Yellow
 
     if ($Printers.Count -eq 0) {
         Write-Host "   (Chua co may in nao - Nhan [S] de quet Driver hoac [M] de them Share)" -ForegroundColor DarkGray
@@ -535,9 +602,10 @@ while ($true) {
     Write-Host "----------------------------------------------------------------------" -ForegroundColor DarkCyan
     Write-Host " [1-$($Printers.Count)] Cai may in tuong ung   | [A] Cai TAT CA may in trong danh sach" -ForegroundColor Green
     Write-Host " [S] Quet Driver & Them LAN/USB | [M] Them may in Share qua mang" -ForegroundColor Cyan
+    Write-Host " [P] In trang thu (Test Page)   | [T] Test ket noi (LAN/USB/Share)" -ForegroundColor Cyan
     Write-Host " [D] Xoa may in khoi JSON       | [U] Go bo may in da cai tren Windows" -ForegroundColor Cyan
-    Write-Host " [F] Fix loi chia se SMB/RPC    | [T] Test ket noi mang (Ping/Port)" -ForegroundColor Cyan
-    Write-Host " [Z] Dong goi Drivers.zip       | [0] Thoat chuong trinh" -ForegroundColor DarkGray
+    Write-Host " [F] Fix loi chia se SMB/RPC    | [Z] Dong goi Drivers.zip" -ForegroundColor DarkGray
+    Write-Host " [0] Thoat chuong trinh" -ForegroundColor DarkGray
     Write-Host "======================================================================" -ForegroundColor Cyan
 
     $Choice = (Read-Host " Nhap lua chon cua ban").Trim()
@@ -568,6 +636,10 @@ while ($true) {
     }
     elseif ($Choice -match '^[Mm]$') {
         Add-ManualSharePrinter -CurrentList $Printers
+        Read-Host "`nNhan Enter de quay lai Menu..."
+    }
+    elseif ($Choice -match '^[Pp]$') {
+        Invoke-PrintTestPageMenu
         Read-Host "`nNhan Enter de quay lai Menu..."
     }
     elseif ($Choice -match '^[Dd]$') {

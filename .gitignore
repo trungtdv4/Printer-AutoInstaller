@@ -1,5 +1,6 @@
 # Loại trừ một file cụ thể ở thư mục gốc
 install_log.txt
+Install-Printer.log
 
 # Loại trừ toàn bộ một folder (thêm dấu / ở cuối)
 Drivers/
