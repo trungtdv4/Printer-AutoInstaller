@@ -1,0 +1,5 @@
+# Loại trừ một file cụ thể ở thư mục gốc
+install_log.txt
+
+# Loại trừ toàn bộ một folder (thêm dấu / ở cuối)
+Drivers/

@@ -1,0 +1,29 @@
+﻿[2026-12-08 18:52:14] [INFO] Them cau hinh SHARE: 'Share (\\192.168.1.11\Brother HL-L2320D series (A5))' -> \\192.168.1.11\Brother HL-L2320D series (A5)
+[2026-12-08 18:52:30] [INFO] Xoa cau hinh khoi JSON: Brother HL-L2320D series (A5) - L1-Thu Ngan
+[2026-12-08 18:52:40] [INFO] Xoa cau hinh khoi JSON: Share (\\192.168.1.11\Brother HL-L2320D series (A5))
+[2026-12-08 18:55:02] [INFO] Them cau hinh SHARE: 'Brother HL-L2320D series (A5) - L1-Thu Ngan' -> \\192.168.1.11\Brother HL-L2320D series (A5)
+[2026-12-08 18:55:13] [INFO] Bat dau cai dat: Brother HL-L2320D series (A5) - L1-Thu Ngan (SHARE)
+[2026-12-08 18:55:15] [SUCCESS] Cai dat thanh cong: \\192.168.1.11\Brother HL-L2320D series (A5)
+[2026-12-08 19:06:57] [INFO] Bat dau cai dat: EPSON L8050 Series - Phong Dieu Hanh (LAN)
+[2026-12-08 19:07:05] [INFO] Da in thu Test Page cho: EPSON L8050 Series - Phong Dieu Hanh
+[2026-12-08 19:07:05] [SUCCESS] Cai dat thanh cong: EPSON L8050 Series - Phong Dieu Hanh
+[2026-12-09 18:54:18] [INFO] Bat dau cai dat: Brother HL-L2320D series (A5) - L1-Thu Ngan (SHARE)
+[2026-12-09 18:54:20] [ERROR] Loi cai dat 'Brother HL-L2320D series (A5) - L1-Thu Ngan': The specified server does not exist, or the server or printer name is invalid.  Names may not contain ',' or '\' characters.
+[2026-12-09 18:57:53] [INFO] Xoa cau hinh khoi JSON: Brother HL-L2320D series (A5) - L1-Thu Ngan
+[2026-12-09 19:07:37] [INFO] Them cau hinh SHARE: 'Brother HL-L2320D series (A5)' -> \\192.168.1.11\Brother HL-L2320D series (A5)
+[2026-12-10 09:50:54] [INFO] Bat dau cai dat: Brother DCP-B7640DW - L1-Thu Ngan (LAN)
+[2026-12-10 09:51:27] [INFO] Da in thu Test Page cho: Brother DCP-B7640DW - L1-Thu Ngan
+[2026-12-10 09:51:27] [SUCCESS] Cai dat thanh cong: Brother DCP-B7640DW - L1-Thu Ngan
+[2026-12-10 09:52:31] [INFO] Bat dau cai dat: Brother HL-L2320D series (A5) - L1-Thu Ngan (SHARE)
+[2026-12-10 09:52:40] [INFO] Da in thu Test Page cho: \\192.168.1.11\Brother HL-L2320D series (A5)
+[2026-12-10 09:52:40] [SUCCESS] Cai dat thanh cong: \\192.168.1.11\Brother HL-L2320D series (A5)
+[2026-12-10 09:55:20] [INFO] Go may in khoi Windows: \\192.168.1.11\Brother HL-L2320D series (A5)
+[2026-12-10 09:55:33] [INFO] Go may in khoi Windows: Brother DCP-B7640DW - L1-Thu Ngan
+[2026-12-10 10:05:31] [INFO] Bat dau cai dat: HP LaserJet M207-M212 PCLm-S (USB)
+[2026-12-10 10:05:35] [INFO] Da nap san driver USB cho HP LaserJet M207-M212 PCLm-S
+[2026-12-10 10:10:08] [INFO] Xoa cau hinh khoi JSON: HP LaserJet M207-M212 PCLm-S
+[2026-12-10 10:11:18] [INFO] Bat dau cai dat: HP LaserJet M207-M212 PCLm-S (USB)
+[2026-12-10 10:11:19] [INFO] Da nap san driver USB cho HP LaserJet M207-M212 PCLm-S
+[2026-12-10 10:20:34] [INFO] Bat dau cai dat: HP LaserJet M207-M212 PCLm-S (USB)
+[2026-12-10 10:20:48] [INFO] Da in thu Test Page cho: HP LaserJet M207-M212 PCLm-S
+[2026-12-10 10:20:48] [SUCCESS] Cai dat thanh cong: HP LaserJet M207-M212 PCLm-S
