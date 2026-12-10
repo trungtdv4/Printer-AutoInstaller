@@ -34,7 +34,7 @@
         "SetDefault":  false
     },
     {
-        "DisplayName":  "Phong Dieu Hanh - EPSON L8050 Series (Win10)",
+        "DisplayName":  "Phong Dieu Hanh - EPSON L8050 Series",
         "ConnectionType":  "LAN",
         "IPAddress":  "192.168.3.112",
         "SharePath":  "",
@@ -42,17 +42,7 @@
         "SharePass":  "",
         "LpdQueue":  "",
         "DriverName":  "EPSON L8050 Series",
-        "InfPath":  "Drivers\\Epson-L8050-Win10\\E1BF1B0E.INF",
-        "SetDefault":  false
-    },
-    {
-        "DisplayName":  "Phong Dieu Hanh - EPSON L8050 Series (Win11)",
-        "ConnectionType":  "LAN",
-        "IPAddress":  "192.168.3.112",
-        "SharePath":  "",
-        "LpdQueue":  "",
-        "DriverName":  "EPSON L8050 Series",
-        "InfPath":  "Drivers\\Epson-L8050-Win11\\E1BF1B0E.INF",
+        "InfPath":  "Drivers\\Epson-L8050\\E1BF1B0E.INF",
         "SetDefault":  false
     },
     {
