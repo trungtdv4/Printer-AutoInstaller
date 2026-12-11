@@ -1,5 +1,5 @@
 # ==============================================================================
-# File: Printer-IIS.ps1 (Dat tai C:\inetpub\wwwroot\Printer-AutoInstaller\Printer-IIS.ps1)
+# File: Printer-IIS.ps1 (Dung chay qua IIS. Dat tai C:\inetpub\wwwroot\Printer-AutoInstaller\Printer-IIS.ps1)
 # Tac dung: Tai goi Printer-Installer.zip tu IIS, giai nen vao AppData va chay
 # ==============================================================================
 $ErrorActionPreference = "Stop"
